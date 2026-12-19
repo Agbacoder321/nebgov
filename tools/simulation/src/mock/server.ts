@@ -22,7 +22,8 @@ import { optimisticGovernorExecutor } from "./optimistic-governor-executor";
 import { convictionVotingExecutor } from "./conviction-voting-executor";
 import { proposalBondsExecutor } from "./proposal-bonds-executor";
 import { treasuryExecutor, StreamBudgetReportRecord, TreasuryBudgetSummaryRecord } from "./treasury-executor";
-import { votingRewardsExecutor } from "./voting-rewards-executor";
+import * as liquidityExecutor from "./liquidity-executor";
+import * as treasuryStrategiesExecutor from "./treasury-strategies-executor";
 import {
   encAddress,
   encBool,
@@ -471,7 +472,7 @@ export class MockSorobanServer {
 
   private resolveContract(
     address: string,
-  ): "governor" | "timelock" | "votes" | "coSponsorship" | "optimisticGovernor" | "treasury" | "convictionVoting" | "proposalBonds" {
+  ): "governor" | "timelock" | "votes" | "coSponsorship" | "optimisticGovernor" | "treasury" | "convictionVoting" | "proposalBonds" | "liquidity" | "treasuryStrategies" {
     if (address === this.store.addresses.governor) return "governor";
     if (address === this.store.addresses.timelock) return "timelock";
     if (address === this.store.addresses.votes) return "votes";
@@ -480,6 +481,8 @@ export class MockSorobanServer {
     if (address === this.store.addresses.treasury) return "treasury";
     if (address === this.store.addresses.convictionVoting) return "convictionVoting";
     if (address === this.store.addresses.proposalBonds) return "proposalBonds";
+    if (address === this.store.addresses.liquidity) return "liquidity";
+    if (address === this.store.addresses.treasuryStrategies) return "treasuryStrategies";
     throw new Error(`MockSorobanServer: unknown contract address ${address}`);
   }
 
@@ -528,12 +531,19 @@ export class MockSorobanServer {
       }
       return handler(store, this.clock, invocation.caller, invocation.args);
     }
-    if (contract === "votingRewards") {
-      const handler = (votingRewardsExecutor as Record<string, (...a: unknown[]) => unknown>)[invocation.functionName];
+    if (contract === "liquidity") {
+      const handler = (liquidityExecutor as Record<string, (...a: unknown[]) => unknown>)[invocation.functionName];
       if (!handler) {
-        throw new Error(`MockSorobanServer: unknown voting-rewards function ${invocation.functionName}`);
+        throw new Error(`MockSorobanServer: unknown liquidity function ${invocation.functionName}`);
       }
-      return handler(store.votingRewards, this.clock, invocation.caller, invocation.args);
+      return handler(store, invocation.caller, invocation.args);
+    }
+    if (contract === "treasuryStrategies") {
+      const handler = (treasuryStrategiesExecutor as Record<string, (...a: unknown[]) => unknown>)[invocation.functionName];
+      if (!handler) {
+        throw new Error(`MockSorobanServer: unknown treasury-strategies function ${invocation.functionName}`);
+      }
+      return handler(store, this.clock, invocation.caller, invocation.args);
     }
     const handler = (tokenVotesExecutor as Record<string, (...a: unknown[]) => unknown>)[invocation.functionName];
     if (!handler) throw new Error(`MockSorobanServer: unknown votes function ${invocation.functionName}`);
