@@ -65,25 +65,8 @@ const TOPIC_MAP: Record<string, string> = {
   MembershipRotated: "MembershipRotated",
   ThresholdUpdated: "ThresholdUpdated",
   ActionTtlUpdated: "ActionTtlUpdated",
-  // Token votes admin events
-  pruned: "pruned",
-  ret_set: "ret_set",
-  v_active: "v_active",
-  del_revk: "del_revk",
-  // Wrapper withdrawal locks
-  lock_wd: "lock_wd",
-  // Proposal bonds config updates
-  BondAmountUpdated: "BondAmountUpdated",
-  // Treasury multisig events
-  ActionProposed_Treasury: "ActionProposed_Treasury",
-  ActionApproved_Treasury: "ActionApproved_Treasury",
-  ApprovalRevoked_Treasury: "ApprovalRevoked_Treasury",
-  ActionExecuted_Treasury: "ActionExecuted_Treasury",
-  ActionCancelled_Treasury: "ActionCancelled_Treasury",
-  SignerSlashed: "SignerSlashed",
-  SignerUnslashed: "SignerUnslashed",
-  OwnershipProposed: "OwnershipProposed",
-  OwnershipTransferred: "OwnershipTransferred",
+  Wrapped: "Wrapped",
+  Unwrapped: "Unwrapped",
 };
 
 export interface IndexerConfig {
@@ -143,6 +126,8 @@ export async function processEvents(
     if (config.timelockAddress) contractIds.push(config.timelockAddress);
     if (config.convictionVotingAddress) contractIds.push(config.convictionVotingAddress);
     if (config.signalAnchorAddress) contractIds.push(config.signalAnchorAddress);
+    if (config.treasuryStrategiesAddress)
+      contractIds.push(config.treasuryStrategiesAddress);
     if (config.optimisticGovernorAddress)
       contractIds.push(config.optimisticGovernorAddress);
     if (config.voteEscrowAddress) contractIds.push(config.voteEscrowAddress);
@@ -307,10 +292,12 @@ export async function processEvents(
           switch (eventType) {
             case "deposit":
             case "Deposit":
+            case "Wrapped":
               await handleWrapperDeposit(event, topics);
               break;
             case "withdraw":
             case "Withdraw":
+            case "Unwrapped":
               await handleWrapperWithdraw(event, topics);
               break;
             case "lock_wd":
