@@ -536,14 +536,14 @@ export class MockSorobanServer {
       if (!handler) {
         throw new Error(`MockSorobanServer: unknown liquidity function ${invocation.functionName}`);
       }
-      return handler(store, invocation.caller, invocation.args);
+      return handler(store, invocation.args);
     }
     if (contract === "treasuryStrategies") {
       const handler = (treasuryStrategiesExecutor as Record<string, (...a: unknown[]) => unknown>)[invocation.functionName];
       if (!handler) {
         throw new Error(`MockSorobanServer: unknown treasury-strategies function ${invocation.functionName}`);
       }
-      return handler(store, this.clock, invocation.caller, invocation.args);
+      return handler(store, invocation.args);
     }
     const handler = (tokenVotesExecutor as Record<string, (...a: unknown[]) => unknown>)[invocation.functionName];
     if (!handler) throw new Error(`MockSorobanServer: unknown votes function ${invocation.functionName}`);

@@ -305,7 +305,6 @@ export interface ProposalBondsState {
   bonds: Map<string, ProposalBondRecord>;
 }
 
-/** Constant-product AMM pool for two outcome tokens. */
 export interface LiquidityPool {
   reserveA: bigint;
   reserveB: bigint;
@@ -313,7 +312,6 @@ export interface LiquidityPool {
   feeBps: number;
 }
 
-/** Liquidity provider's LP token position in a pool. */
 export interface LiquidityPosition {
   provider: string;
   outcomeA: number;
@@ -323,13 +321,10 @@ export interface LiquidityPosition {
 
 export interface LiquidityState {
   governor: string;
-  /** `${outcomeA}:${outcomeB}` -> pool */
   pools: Map<string, LiquidityPool>;
-  /** `${provider}:${outcomeA}:${outcomeB}` -> position */
   positions: Map<string, LiquidityPosition>;
 }
 
-/** A whitelisted yield strategy adapter. */
 export interface TreasuryStrategy {
   id: bigint;
   adapter: string;
@@ -339,14 +334,12 @@ export interface TreasuryStrategy {
   active: boolean;
 }
 
-/** Tokens allocated to a strategy. */
 export interface TreasuryAllocation {
   strategyId: bigint;
   amount: bigint;
   depositedLedger: number;
 }
 
-/** A pending withdrawal waiting for cooldown to elapse. */
 export interface TreasuryWithdrawal {
   id: bigint;
   strategyId: bigint;
